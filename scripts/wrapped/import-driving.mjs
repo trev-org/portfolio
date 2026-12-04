@@ -568,6 +568,18 @@ function mergeEmailFlights(flights, emailFlights, year) {
       to: destination.city,
       miles: calculateFlightMiles([{ from: flight.from, to: flight.to }]),
     };
+    // Email wins: drop Timeline flights on the same route whose date span
+    // includes the confirmed date (e.g. a multi-day Timeline record).
+    for (const [key, existing] of keyed) {
+      if (
+        existing.from === normalized.from &&
+        existing.to === normalized.to &&
+        existing.date <= normalized.date &&
+        normalized.date <= existing.endDate
+      ) {
+        keyed.delete(key);
+      }
+    }
     keyed.set(routeKey(normalized), normalized);
   }
 
