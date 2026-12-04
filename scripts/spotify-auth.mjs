@@ -7,6 +7,9 @@ const clientId =
   process.argv[2] ||
   process.env.SPOTIFY_CLIENT_ID ||
   process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID;
+const clientSecret =
+  process.env.SPOTIFY_CLIENT_SECRET ||
+  process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_SECRET;
 const host = "127.0.0.1";
 const port = 4381;
 const redirectUri = `http://${host}:${port}/callback`;
@@ -18,7 +21,7 @@ const scopes = [
 
 if (!clientId) {
   console.error(
-    "Add NEXT_PUBLIC_SPOTIFY_CLIENT_ID to .env.local or pass it to this command."
+    "Add SPOTIFY_CLIENT_ID to .env.local or pass it to this command."
   );
   process.exit(1);
 }
@@ -65,20 +68,31 @@ const server = createServer(async (request, response) => {
   }
 
   try {
+    const tokenBody = new URLSearchParams({
+      grant_type: "authorization_code",
+      code: authorizationCode,
+      redirect_uri: redirectUri,
+      code_verifier: codeVerifier,
+    });
+
+    const tokenHeaders = {
+      "Content-Type": "application/x-www-form-urlencoded",
+    };
+
+    if (clientSecret) {
+      tokenHeaders.Authorization = `Basic ${Buffer.from(
+        `${clientId}:${clientSecret}`
+      ).toString("base64")}`;
+    } else {
+      tokenBody.set("client_id", clientId);
+    }
+
     const tokenResponse = await fetch(
       "https://accounts.spotify.com/api/token",
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({
-          client_id: clientId,
-          grant_type: "authorization_code",
-          code: authorizationCode,
-          redirect_uri: redirectUri,
-          code_verifier: codeVerifier,
-        }),
+        headers: tokenHeaders,
+        body: tokenBody,
       }
     );
     const tokenData = await tokenResponse.json();
@@ -96,10 +110,18 @@ const server = createServer(async (request, response) => {
       "<h1>Spotify connected</h1><p>You can close this tab and return to the terminal.</p>"
     );
 
-    console.log("\nAdd these values to .env.local:\n");
-    console.log(`NEXT_PUBLIC_SPOTIFY_CLIENT_ID=${clientId}`);
+    console.log("\nAdd these server-only values to .env.local (and Vercel):\n");
+    console.log(`SPOTIFY_CLIENT_ID=${clientId}`);
+    if (clientSecret) {
+      console.log(`SPOTIFY_CLIENT_SECRET=${clientSecret}`);
+    } else {
+      console.log(
+        "SPOTIFY_CLIENT_SECRET=<your Spotify app client secret from the dashboard>"
+      );
+    }
+    console.log(`SPOTIFY_REFRESH_TOKEN=${tokenData.refresh_token}\n`);
     console.log(
-      `NEXT_PUBLIC_SPOTIFY_REFRESH_TOKEN=${tokenData.refresh_token}\n`
+      "Do not use NEXT_PUBLIC_ for these — they must stay server-side."
     );
     console.log("Then restart the dev server.");
   } catch (error) {

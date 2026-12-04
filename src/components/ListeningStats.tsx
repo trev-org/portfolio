@@ -6,7 +6,8 @@ import {
   getArtistDetailsByIds,
   getMyTopArtists,
   getMyTopTracks,
-} from "../lib/spotify";
+  SpotifyClientError,
+} from "../lib/spotify-client";
 import SectionHeader from "./layout/SectionHeader";
 import styles from "../styles/music.module.css";
 import type {
@@ -519,10 +520,13 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
         if (requestSequence !== requestSequenceRef.current) return;
 
         setStats(null);
-        const message =
-          caughtError instanceof Error ? caughtError.message : "";
+        const isForbidden =
+          caughtError instanceof SpotifyClientError
+            ? caughtError.status === 403
+            : caughtError instanceof Error &&
+              caughtError.message.includes("(403");
         setError(
-          message.includes("(403")
+          isForbidden
             ? "Spotify hasn't granted stats access yet (the token needs the user-top-read scope — re-run npm run spotify:auth)."
             : "Listening stats are temporarily unavailable."
         );

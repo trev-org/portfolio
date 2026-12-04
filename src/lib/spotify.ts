@@ -1,3 +1,5 @@
+import "server-only";
+
 import {
   History,
   SpotifyArtistDetails,
@@ -21,7 +23,7 @@ type SpotifyTokenResponse = {
 
 let tokenCache: TokenCache | null = null;
 let tokenRequest: Promise<string> | null = null;
-let refreshToken = process.env.NEXT_PUBLIC_SPOTIFY_REFRESH_TOKEN;
+let refreshToken = process.env.SPOTIFY_REFRESH_TOKEN;
 
 type ResponseCacheEntry = {
   value: unknown;
@@ -31,8 +33,10 @@ type ResponseCacheEntry = {
 const inFlightRequests = new Map<string, Promise<unknown>>();
 const responseCache = new Map<string, ResponseCacheEntry>();
 const MAX_RECENT_PLAYS = 50;
-const TOP_ITEMS_CACHE_TTL = 5 * 60 * 1000;
-const ARTIST_DETAILS_CACHE_TTL = 30 * 60 * 1000;
+const CURRENTLY_PLAYING_CACHE_TTL = 15 * 1000;
+const RECENTLY_PLAYED_CACHE_TTL = 60 * 1000;
+const TOP_ITEMS_CACHE_TTL = 60 * 1000;
+const ARTIST_DETAILS_CACHE_TTL = 60 * 1000;
 
 /**
  * Shares identical in-flight requests. Stable Spotify data can also receive a
@@ -75,11 +79,10 @@ async function cachedSpotifyRequest<T>(
 }
 
 /**
- * Gets a valid Spotify access token using the refresh token flow
- * @returns A valid access token
+ * Gets a valid Spotify access token using the refresh token flow.
+ * Credentials stay server-side (SPOTIFY_* env vars, no NEXT_PUBLIC_ prefix).
  */
 export async function getSpotifyToken(): Promise<string> {
-  // Check if we have a cached token that's still valid
   const now = Date.now();
   if (tokenCache && tokenCache.expiresAt > now) {
     return tokenCache.accessToken;
@@ -96,23 +99,28 @@ export async function getSpotifyToken(): Promise<string> {
 }
 
 async function refreshSpotifyToken(): Promise<string> {
-  const clientId = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID;
+  const clientId = process.env.SPOTIFY_CLIENT_ID;
+  const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
 
-  if (!clientId || !refreshToken) {
+  if (!clientId || !clientSecret || !refreshToken) {
     throw new Error(
-      "Missing NEXT_PUBLIC_SPOTIFY_CLIENT_ID or NEXT_PUBLIC_SPOTIFY_REFRESH_TOKEN"
+      "Missing SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, or SPOTIFY_REFRESH_TOKEN"
     );
   }
+
+  const credentials = Buffer.from(`${clientId}:${clientSecret}`).toString(
+    "base64"
+  );
 
   const response = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
     headers: {
+      Authorization: `Basic ${credentials}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: new URLSearchParams({
       grant_type: "refresh_token",
       refresh_token: refreshToken,
-      client_id: clientId,
     }).toString(),
     cache: "no-store",
   });
@@ -130,7 +138,7 @@ async function refreshSpotifyToken(): Promise<string> {
     throw new Error("Spotify returned an invalid token response");
   }
 
-  // Spotify can rotate PKCE refresh tokens. Keep the newest one for this tab.
+  // Spotify may rotate refresh tokens; keep the newest one for this process.
   refreshToken = data.refresh_token ?? refreshToken;
 
   tokenCache = {
@@ -142,11 +150,25 @@ async function refreshSpotifyToken(): Promise<string> {
   return data.access_token;
 }
 
+export class SpotifyApiError extends Error {
+  status: number;
+  statusText: string;
+  body: string;
+
+  constructor(action: string, response: Response, body: string) {
+    super(
+      `${action} (${response.status} ${response.statusText}): ${body}`
+    );
+    this.name = "SpotifyApiError";
+    this.status = response.status;
+    this.statusText = response.statusText;
+    this.body = body;
+  }
+}
+
 async function getSpotifyError(response: Response, action: string) {
   const errorText = await response.text();
-  return new Error(
-    `${action} (${response.status} ${response.statusText}): ${errorText}`
-  );
+  return new SpotifyApiError(action, response, errorText);
 }
 
 export async function getMyRecentlyPlayed(limit = 20): Promise<History[]> {
@@ -156,7 +178,7 @@ export async function getMyRecentlyPlayed(limit = 20): Promise<History[]> {
   );
   const plays = await cachedSpotifyRequest(
     `recently-played:${MAX_RECENT_PLAYS}`,
-    0,
+    RECENTLY_PLAYED_CACHE_TTL,
     async () => {
       const token = await getSpotifyToken();
       const response = await fetch(
@@ -359,44 +381,48 @@ export async function getArtistDetailsByIds(
 }
 
 export async function getMyCurrentlyPlaying() {
-  return cachedSpotifyRequest("currently-playing", 0, async () => {
-    const token = await getSpotifyToken();
-    const response = await fetch(
-      "https://api.spotify.com/v1/me/player/currently-playing",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        cache: "no-store",
-      }
-    );
-
-    if (response.status === 204) {
-      return null;
-    }
-
-    if (!response.ok) {
-      throw await getSpotifyError(
-        response,
-        "Failed to fetch currently playing"
+  return cachedSpotifyRequest(
+    "currently-playing",
+    CURRENTLY_PLAYING_CACHE_TTL,
+    async () => {
+      const token = await getSpotifyToken();
+      const response = await fetch(
+        "https://api.spotify.com/v1/me/player/currently-playing",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+        }
       );
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      if (!response.ok) {
+        throw await getSpotifyError(
+          response,
+          "Failed to fetch currently playing"
+        );
+      }
+
+      const data = await response.json();
+
+      if (!data.item?.album || !data.item?.artists?.length) {
+        return null;
+      }
+
+      return {
+        name: data.item.name,
+        artist: data.item.artists[0].name,
+        album: data.item.album.name,
+        image: data.item.album.images[0].url,
+        url: data.item.external_urls.spotify,
+        progress_ms: data.progress_ms,
+        duration_ms: data.item.duration_ms,
+        is_playing: data.is_playing,
+      };
     }
-
-    const data = await response.json();
-
-    if (!data.item?.album || !data.item?.artists?.length) {
-      return null;
-    }
-
-    return {
-      name: data.item.name,
-      artist: data.item.artists[0].name,
-      album: data.item.album.name,
-      image: data.item.album.images[0].url,
-      url: data.item.external_urls.spotify,
-      progress_ms: data.progress_ms,
-      duration_ms: data.item.duration_ms,
-      is_playing: data.is_playing,
-    };
-  });
+  );
 }
