@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   getMyCurrentlyPlaying,
   getMyRecentlyPlayed,
-} from "../../lib/spotify";
+} from "../../lib/spotify-client";
 import styles from "../../styles/music.module.css";
 import Footer from "../../components/Footer";
 import ListeningStats from "../../components/ListeningStats";
