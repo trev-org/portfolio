@@ -3,7 +3,7 @@
   "schemaVersion": 2,
   "year": 2026,
   "example": false,
-  "updatedThrough": "2026-11-04",
+  "updatedThrough": "2026-12-04",
   "cities": [
     {
       "city": "Corona",
@@ -70,6 +70,10 @@
         {
           "start": "2026-10-22",
           "end": "2026-10-24"
+        },
+        {
+          "start": "2026-11-09",
+          "end": "2026-11-11"
         }
       ],
       "source": "curated"
@@ -190,16 +194,64 @@
         }
       ],
       "source": "timeline"
+    },
+    {
+      "city": "Las Vegas",
+      "regionCountry": "Nevada, US",
+      "lat": 36.1699,
+      "lng": -115.1398,
+      "dates": [
+        {
+          "start": "2026-11-30",
+          "end": "2026-12-04"
+        }
+      ],
+      "source": "curated"
     }
   ],
   "flights": {
     "segments": [
       {
+        "date": "2026-05-07",
+        "endDate": "2026-05-07",
+        "from": "San Francisco",
+        "to": "Minneapolis",
+        "miles": 1585
+      },
+      {
+        "date": "2026-05-07",
+        "endDate": "2026-05-07",
+        "from": "Minneapolis",
+        "to": "Columbus",
+        "miles": 625
+      },
+      {
+        "date": "2026-05-11",
+        "endDate": "2026-05-11",
+        "from": "Columbus",
+        "to": "Minneapolis",
+        "miles": 625
+      },
+      {
+        "date": "2026-05-11",
+        "endDate": "2026-05-11",
+        "from": "Minneapolis",
+        "to": "San Francisco",
+        "miles": 1585
+      },
+      {
         "date": "2026-08-16",
         "endDate": "2026-08-16",
         "from": "San Francisco",
         "to": "New York City",
-        "miles": 2520
+        "miles": 2559
+      },
+      {
+        "date": "2026-08-21",
+        "endDate": "2026-08-21",
+        "from": "New York City",
+        "to": "San Francisco",
+        "miles": 2559
       },
       {
         "date": "2026-09-08",
@@ -251,18 +303,18 @@
         "miles": 338
       },
       {
-        "date": "2026-10-19",
-        "endDate": "2026-10-22",
+        "date": "2026-10-21",
+        "endDate": "2026-10-21",
         "from": "San Francisco",
         "to": "New York City",
-        "miles": 2519
+        "miles": 2559
       },
       {
         "date": "2026-10-24",
         "endDate": "2026-10-24",
         "from": "New York City",
         "to": "San Francisco",
-        "miles": 2566
+        "miles": 2559
       },
       {
         "date": "2026-11-02",
@@ -277,9 +329,30 @@
         "from": "Seattle",
         "to": "San Francisco",
         "miles": 679
+      },
+      {
+        "date": "2026-11-08",
+        "endDate": "2026-11-08",
+        "from": "San Francisco",
+        "to": "New York City",
+        "miles": 2580
+      },
+      {
+        "date": "2026-11-11",
+        "endDate": "2026-11-11",
+        "from": "New York City",
+        "to": "San Francisco",
+        "miles": 2580
+      },
+      {
+        "date": "2026-11-30",
+        "endDate": "2026-11-30",
+        "from": "San Francisco",
+        "to": "Las Vegas",
+        "miles": 413
       }
     ],
-    "totalMiles": 23403
+    "totalMiles": 36027
   },
   "driving": {
     "example": false,
@@ -326,17 +399,17 @@
       },
       {
         "month": "2026-11",
-        "miles": 192.2
+        "miles": 1153.7
       },
       {
         "month": "2026-12",
-        "miles": 0
+        "miles": 7.3
       }
     ]
   },
   "steps": {
     "example": false,
-    "updatedThrough": "2026-11-03",
+    "updatedThrough": "2026-12-03",
     "monthly": [
       {
         "month": "2026-01",
@@ -390,18 +463,18 @@
       },
       {
         "month": "2026-11",
-        "total": 18520,
-        "sourceMix": "Apple Health: 3 days"
+        "total": 267790,
+        "sourceMix": "Apple Health: 30 days"
       },
       {
         "month": "2026-12",
-        "total": 0,
-        "sourceMix": "No step data imported"
+        "total": 45542,
+        "sourceMix": "Apple Health: 3 days"
       }
     ],
-    "yearlyTotal": 3055791,
-    "daysTracked": 307,
-    "dailyAverage": 9954,
+    "yearlyTotal": 3350603,
+    "daysTracked": 337,
+    "dailyAverage": 9942,
     "bestDay": {
       "date": "2026-09-11",
       "steps": 49743

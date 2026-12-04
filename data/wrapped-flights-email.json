@@ -3,6 +3,72 @@
   "year": 2026,
   "flights": [
     {
+      "date": "2026-05-07",
+      "airline": "Delta",
+      "flightNumber": "DL1333",
+      "bookingCode": null,
+      "confirmationCode": "G6ESM9",
+      "bookedVia": null,
+      "from": "SFO",
+      "to": "MSP",
+      "source": "email"
+    },
+    {
+      "date": "2026-05-07",
+      "airline": "Delta",
+      "flightNumber": "DL2772",
+      "bookingCode": null,
+      "confirmationCode": "G6ESM9",
+      "bookedVia": null,
+      "from": "MSP",
+      "to": "CMH",
+      "source": "email"
+    },
+    {
+      "date": "2026-05-11",
+      "airline": "Delta",
+      "flightNumber": "DL2113",
+      "bookingCode": null,
+      "confirmationCode": "G6ESM9",
+      "bookedVia": null,
+      "from": "CMH",
+      "to": "MSP",
+      "source": "email"
+    },
+    {
+      "date": "2026-05-11",
+      "airline": "Delta",
+      "flightNumber": "DL2089",
+      "bookingCode": null,
+      "confirmationCode": "G6ESM9",
+      "bookedVia": null,
+      "from": "MSP",
+      "to": "SFO",
+      "source": "email"
+    },
+    {
+      "date": "2026-08-16",
+      "airline": "United",
+      "flightNumber": "UA419",
+      "bookingCode": null,
+      "confirmationCode": "FFVC0M",
+      "bookedVia": null,
+      "from": "SFO",
+      "to": "EWR",
+      "source": "email"
+    },
+    {
+      "date": "2026-08-21",
+      "airline": "United",
+      "flightNumber": "UA1558",
+      "bookingCode": null,
+      "confirmationCode": "FFVC0M",
+      "bookedVia": null,
+      "from": "EWR",
+      "to": "SFO",
+      "source": "email"
+    },
+    {
       "date": "2026-09-16",
       "airline": "Lufthansa",
       "flightNumber": null,
@@ -44,6 +110,83 @@
       "bookedVia": null,
       "from": "LAX",
       "to": "SFO",
+      "source": "email"
+    },
+    {
+      "date": "2026-10-21",
+      "airline": "United",
+      "flightNumber": "UA2482",
+      "bookingCode": null,
+      "confirmationCode": "LB1DNM",
+      "bookedVia": null,
+      "from": "SFO",
+      "to": "EWR",
+      "source": "email"
+    },
+    {
+      "date": "2026-10-24",
+      "airline": "United",
+      "flightNumber": "UA1914",
+      "bookingCode": null,
+      "confirmationCode": "LB1DNM",
+      "bookedVia": null,
+      "from": "EWR",
+      "to": "SFO",
+      "source": "email"
+    },
+    {
+      "date": "2026-11-02",
+      "airline": "United",
+      "flightNumber": "UA5579",
+      "bookingCode": null,
+      "confirmationCode": "AEH7G0",
+      "bookedVia": null,
+      "from": "SFO",
+      "to": "SEA",
+      "source": "email"
+    },
+    {
+      "date": "2026-11-03",
+      "airline": "United",
+      "flightNumber": "UA1334",
+      "bookingCode": null,
+      "confirmationCode": "AEH7G0",
+      "bookedVia": null,
+      "from": "SEA",
+      "to": "SFO",
+      "source": "email"
+    },
+    {
+      "date": "2026-11-08",
+      "airline": "JetBlue",
+      "flightNumber": "B6616",
+      "bookingCode": "HD66HS",
+      "confirmationCode": "GFTPSX",
+      "bookedVia": "United",
+      "from": "SFO",
+      "to": "JFK",
+      "source": "email"
+    },
+    {
+      "date": "2026-11-11",
+      "airline": "JetBlue",
+      "flightNumber": "B6115",
+      "bookingCode": "HD66HS",
+      "confirmationCode": "GFTPSX",
+      "bookedVia": "United",
+      "from": "JFK",
+      "to": "SFO",
+      "source": "email"
+    },
+    {
+      "date": "2026-11-30",
+      "airline": "Southwest",
+      "flightNumber": "WN3480",
+      "bookingCode": null,
+      "confirmationCode": "B99FRA",
+      "bookedVia": null,
+      "from": "SFO",
+      "to": "LAS",
       "source": "email"
     }
   ]
