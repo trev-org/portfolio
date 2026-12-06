@@ -312,15 +312,15 @@ const Home: React.FC = () => {
             </div>
             <div className={styles.experienceItem}>
               <Image
-                src="/static/mimecast.png"
+                src="/static/aware.png"
                 className={styles.experienceLogo}
-                alt="Mimecast"
+                alt="Aware"
                 width={40}
                 height={40}
               />
               <div className={styles.experienceItemContent}>
                 <span className={styles.experienceItemCompanyNonPresent}>
-                  Mimecast
+                  Aware
                 </span>
                 <span className={styles.experienceItemPosition}>
                   Internal Tooling, acq. by Mimecast
