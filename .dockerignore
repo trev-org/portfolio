@@ -1,0 +1,16 @@
+.git
+.vercel
+.vessel
+.data
+.wrapped-inputs
+node_modules
+dist
+src/generated
+**/node_modules
+**/.env*
+**/.npmrc
+**/*.key
+**/*.pem
+**/*.log
+**/*.tsbuildinfo
+.DS_Store

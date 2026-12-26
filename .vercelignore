@@ -1,0 +1,13 @@
+.git
+.vessel
+.data
+.wrapped-inputs
+dist
+src/generated
+.env*
+.npmrc
+*.key
+*.pem
+*.log
+*.tsbuildinfo
+.DS_Store
