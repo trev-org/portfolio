@@ -15,15 +15,12 @@ node_modules/*
 # testing
 /coverage
 
-# firebase
-.firebase/
+# vessel
+.vessel/
+dist/
 
-# next.js
-.next/
-/out/
-
-# production
-/build
+# generated article modules
+src/generated/
 
 # misc
 .DS_Store
@@ -46,7 +43,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # domain
 .well-known

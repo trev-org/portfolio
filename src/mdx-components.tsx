@@ -7,7 +7,8 @@ function ArticleLink({
   rel,
   ...props
 }: ComponentPropsWithoutRef<"a">) {
-  const isExternal = href?.startsWith("http://") || href?.startsWith("https://");
+  const isExternal =
+    href?.startsWith("http://") || href?.startsWith("https://");
 
   return (
     <a
@@ -19,10 +20,6 @@ function ArticleLink({
   );
 }
 
-const components = {
+export const mdxComponents = {
   a: ArticleLink,
 } satisfies MDXComponents;
-
-export function useMDXComponents(): MDXComponents {
-  return components;
-}
