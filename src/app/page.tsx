@@ -303,6 +303,23 @@ const Home: React.FC = () => {
             </div>
             <div className={styles.experienceItem}>
               <Image
+                src="/static/bob-evans.png"
+                className={styles.experienceLogo}
+                alt="Bob Evans"
+                width={40}
+                height={40}
+              />
+              <div className={styles.experienceItemContent}>
+                <span className={styles.experienceItemCompanyNonPresent}>
+                  Bob Evans
+                </span>
+                <span className={styles.experienceItemPosition}>
+                  IT Automation
+                </span>
+              </div>
+            </div>
+            <div className={styles.experienceItem}>
+              <Image
                 src="/static/aware.png"
                 className={styles.experienceLogo}
                 alt="Aware"
