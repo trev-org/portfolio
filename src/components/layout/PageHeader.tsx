@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { Link } from "vessel-react";
 import styles from "./page-layout.module.css";
 
 interface PageHeaderProps {

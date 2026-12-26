@@ -1,10 +1,8 @@
-"use client";
-
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { geoGraticule10, geoNaturalEarth1, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
 import type { GeometryObject, Topology } from "topojson-specification";
-import worldTopology from "world-atlas/countries-110m.json";
+import worldTopology from "world-atlas/countries-110m.json" with { type: "json" };
 import styles from "../styles/wrapped.module.css";
 import type { WrappedCity } from "../types/wrapped";
 

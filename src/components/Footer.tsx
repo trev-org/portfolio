@@ -1,5 +1,3 @@
-"use client";
-
 import React, { CSSProperties, useState, useEffect } from "react";
 
 interface FooterStyles {

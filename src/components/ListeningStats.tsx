@@ -1,7 +1,4 @@
-"use client";
-
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import {
   getArtistDetailsByIds,
   getMyTopArtists,
@@ -636,12 +633,13 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
                   <div className={styles.statsCardContent}>
                     <div className={styles.statsCardBody}>
                       {stats.topArtist.image && (
-                        <Image
+                        <img
                           src={stats.topArtist.image}
                           className={styles.statsCardImage}
                           alt={stats.topArtist.name}
                           width={56}
                           height={56}
+                          decoding="async"
                         />
                       )}
                       <div className={styles.statsCardInfo}>
@@ -678,12 +676,13 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
                   <div className={styles.statsCardContent}>
                     <div className={styles.statsCardBody}>
                       {stats.topSong.image && (
-                        <Image
+                        <img
                           src={stats.topSong.image}
                           className={styles.statsCardImage}
                           alt={stats.topSong.name}
                           width={56}
                           height={56}
+                          decoding="async"
                         />
                       )}
                       <div className={styles.statsCardInfo}>
