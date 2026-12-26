@@ -2,8 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import styles from "../styles/home.module.css";
-import { app } from "../lib/firebase";
-import { getAnalytics } from "firebase/analytics";
 import Image from "next/image";
 import Link from "next/link";
 import Footer from "../components/Footer";
@@ -61,13 +59,6 @@ const Home: React.FC = () => {
     //   description: "high quality posters for the masses",
     // },
   ];
-
-  useEffect(() => {
-    // Initialize Firebase Analytics
-    if (typeof window !== "undefined") {
-      getAnalytics(app);
-    }
-  }, []);
 
   // Trigger CSS animations on mount
   useEffect(() => {
