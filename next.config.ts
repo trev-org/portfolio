@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
   // Ensure all assets are properly included in the build
   assetPrefix: process.env.NODE_ENV === "production" ? undefined : undefined,
   trailingSlash: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
 };
 
 const withMDX = createMDX({
