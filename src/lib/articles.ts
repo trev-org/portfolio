@@ -59,7 +59,14 @@ function validateMetadata(
     );
   }
 
-  const { title, description, publishedAt, draft = false } = metadata;
+  const {
+    title,
+    description,
+    publishedAt,
+    draft = false,
+    image,
+    imageAlt,
+  } = metadata;
 
   if (typeof title !== "string" || title.trim().length === 0) {
     throw new Error(`Article "${slug}" must have a non-empty title.`);
@@ -79,12 +86,29 @@ function validateMetadata(
     throw new Error(`Article "${slug}" must use a boolean draft value.`);
   }
 
+  if (
+    image !== undefined &&
+    (typeof image !== "string" || image.trim().length === 0)
+  ) {
+    throw new Error(
+      `Article "${slug}" must use a non-empty string for image when provided.`,
+    );
+  }
+
+  if (imageAlt !== undefined && typeof imageAlt !== "string") {
+    throw new Error(
+      `Article "${slug}" must use a string for imageAlt when provided.`,
+    );
+  }
+
   return {
     slug,
     title: title.trim(),
     description: description.trim(),
     publishedAt,
     draft,
+    ...(image !== undefined ? { image: image.trim() } : {}),
+    ...(imageAlt !== undefined ? { imageAlt: imageAlt.trim() } : {}),
   };
 }
 

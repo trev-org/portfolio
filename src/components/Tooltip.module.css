@@ -1,0 +1,113 @@
+.trigger {
+  display: inline;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: rgba(255, 245, 234, 0.45);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  cursor: help;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+.trigger:hover,
+.triggerOpen {
+  color: var(--color-text-strong);
+  text-decoration-color: var(--color-accent);
+}
+
+.trigger:focus-visible {
+  color: var(--color-text-strong);
+  text-decoration-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 8px 11px;
+  border: 1px solid rgba(255, 245, 234, 0.14);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-family: var(--font-sans-regular);
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 1.5;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  user-select: text;
+  box-sizing: border-box;
+}
+
+.tooltipHidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tooltipTop {
+  animation: tooltipInTop 0.14s ease-out;
+}
+
+.tooltipBottom {
+  animation: tooltipInBottom 0.14s ease-out;
+}
+
+.arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--color-surface);
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.arrowTop {
+  bottom: -4.5px;
+  border-right: 1px solid rgba(255, 245, 234, 0.14);
+  border-bottom: 1px solid rgba(255, 245, 234, 0.14);
+}
+
+.arrowBottom {
+  top: -4.5px;
+  border-left: 1px solid rgba(255, 245, 234, 0.14);
+  border-top: 1px solid rgba(255, 245, 234, 0.14);
+}
+
+@keyframes tooltipInTop {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tooltipInBottom {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
+
+  .tooltipTop,
+  .tooltipBottom {
+    animation: none;
+  }
+}
