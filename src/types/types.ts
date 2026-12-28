@@ -15,6 +15,8 @@ export interface WrittenArticleMetadata {
   description: string;
   publishedAt: string;
   draft: boolean;
+  image?: string;
+  imageAlt?: string;
 }
 
 export interface CurrentlyPlaying {

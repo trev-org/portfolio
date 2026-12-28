@@ -303,6 +303,9 @@
 }
 
 .achievementsList li a:hover {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+  text-decoration-style: dashed;
   opacity: 1;
 }
 

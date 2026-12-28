@@ -1,0 +1,60 @@
+---
+title: "How to Build for Enterprise"
+description: "Compiling learnings from my time at Windsurf and Mintlify"
+publishedAt: "2026-12-27"
+image: "/articles/how-to-build-for-enterprise.jpg"
+draft: false
+---
+
+Hot take: knowing how to create a product that enterprises love is not hard, but the execution takes effort. After spending over a year working with the largest companies in the world, I've noticed clear patterns in what they buy and how they buy it. Before we examine those, it behooves us to define what an enterprise is.
+
+## What Is an Enterprise?
+An enterprise is an organization (typically 1,000+ employees) that creates products for the masses or offers services at scale. It has a complex hierarchy: layers of managers, clearly delineated departments and roles, and extensive collaboration between them.
+
+## What Makes a Good Enterprise Product?
+
+A foreword on the content to follow: the list below is written from a sales perspective rather than an engineering one due to the nature of the roles I've held. Based on feedback from engineering teams I've worked with, these items are not always trivial to implement, but having them does decrease friction at the enterprise level. 
+
+### Built for Cross-Functional Team Workflows
+Consider how many teams your product will touch. It might be built for engineers, but will product and legal also have to use it to satisfy internal policies? At Mintlify, that overlap was common: documentation ownership and approval flows are idiosyncratic to each customer. Assume your product's surface area will be greater than you anticipate; conversations with customers will confirm it. Although adapting to unfamiliar workflows can be difficult at first, the effort is a net positive because increased exposure within a corporation leads to stickiness.
+
+### Security and Compliance
+Enterprises are beholden to standards that vary by region, service, and industry, and those standards extend to the tools they purchase. In practice, meeting them looks like <Tooltip content="Role-Based Access Control: controlling what users can access based on their role">RBAC</Tooltip>, EU hosting and data residency, and different types of compliance such as <Tooltip content="General Data Protection Regulation: an EU law governing how organizations collect, use, and store personal data">GDPR</Tooltip>, <Tooltip content="System and Organization Controls 2: an independent audit of how a company safeguards customer data">SOC 2</Tooltip>, and <Tooltip content="Federal Risk and Authorization Management Program: the US government's security standard for cloud services used by federal agencies">FedRAMP</Tooltip>.
+
+Beyond compliance, self-hosting often becomes a point of contention in a deal. Offering it is labor-intensive, but keeping data within the customer's own environment can assuage security teams' concerns during review. That level of protection is more important than ever for AI tools because rising abstraction makes them harder to understand.
+
+### Ease of Use
+Creating a product that is easy to use is not as easy as it seems, especially when engineering, product, and legal may all rely on it. Delivering a delightful experience to your end user involves careful thought about wording, user interfaces, interaction surfaces, and how these work in tandem. The first experience you curate is rarely how people will actually use the product, so plan to keep improving it:
+- Find inspiration from products you respect; some personal favorites are [Cognition](https://cognition.com), [Linear](https://linear.app), and [Ramp](https://ramp.com).
+- Incorporate telemetry to see where users are getting stuck.
+- Lead enablement sessions to drive home best practices, but leave space for questions, as the best feedback comes from them.
+
+### Service Is Part of the Product
+Large enterprises tend to treat exceptional service as their prerogative, an expectation that ultimately goes back to realizing ROI from a purchase. When customers see value in both the product and its implementation, the deal is much easier to close. Enterprises will likely also have requirements beyond the out-of-the-box offering, which is why the <Tooltip content="Forward Deployed Engineer: an engineer embedded with customers to build custom solutions and drive adoption">FDE</Tooltip> role has skyrocketed in popularity, especially for companies pre-<Tooltip content="Product-Market Fit: when a product clearly satisfies strong market demand">PMF</Tooltip>.
+
+### Make ROI Tangible
+Nothing else on this list matters more. When you're building a product, you can easily overlook what ROI looks like for the end user and focus on net-new features. Enterprises don't procure software because of shiny new features; they purchase it because it offers a direct return by obviating menial processes. Working on these features and showing them undoubtedly offers more excitement than worrying about ROI, but providing a metric that enterprises can point to as proof of value makes <Tooltip content="Proof of Concept: a trial where a customer tests the product before deciding to buy">POCs</Tooltip> and renewals a no-brainer. Examples include [Windsurf's Percentage of Code Written (PCW)](https://devin.ai/blog/percentage-code-written) and [Mintlify's savings metrics](https://www.mintlify.com/docs/analytics/savings): easy-to-understand values that directly correlate with ROI.
+
+## How Do You Sell to an Enterprise?
+Selling to an enterprise is closer to pedagogy than persuasion: over several months, you show each person why the product matters to them and then how to use it well. 
+
+### You're Here for a Long Time, Not a Good Time
+The enterprise deals I worked typically took 3-12 months to close, so you have to be prepared to outlast both the setbacks and the stretches of torpor between them. Internal priorities will shift, your champion will go on PTO or leave the company, and a restructuring may interrupt a POC. Seemingly innocuous conversations can and will present unexpected challenges.
+
+These disruptions usually surface during pre-sales, but when implementation is part of the sale, as at Mintlify, they become even more common after the contract is signed. <Tooltip content="Statement of Work: a document that defines a project's scope, deliverables, and timeline">SOWs</Tooltip> help contain them, but ultimately, you'll want to do right by the customer.
+
+### Know Your Audience
+You will encounter three personas with disparate priorities during a sales process:
+1. **Individual contributors** want a tool that helps them do their job more effectively, so lead with demos and enablement sessions.
+2. **Managers** want higher productivity from their direct reports and metrics they can present to leadership, so show them demos, explain how the product advances their initiatives, and give them the ROI numbers to prove it.
+3. **Executives** (VPs and the C-suite) want to see how the product supports larger-scale initiatives and company goals, so share the expected roadmap and introduce them to your own leadership to align on a partnership.
+
+### Be Prescriptive
+A less obvious part of your job during a sales process is to be prescriptive, which at the outset means showing an organization why it needs to care. At Windsurf, the argument was that you can speed up your engineering team in a way that was never possible before. At Mintlify, it was that preparing content in an agent-friendly format is beneficial on multiple fronts (see [Mintlify's data page](https://www.mintlify.com/data) for the main benefit). Once you've proven that your product has value, your prescription might shift to its ideal configuration. 
+
+### Enable Well
+A common fear among enterprise organizations is spending a large amount on a highly technical product and not knowing how to use it. That fear is reasonable, because the people you meet before signature are rarely the people who will use the product every day. Reassure buyers early that enablement continues after the deal closes, and prove it before then. If you don't have an enablement program, build one; it increases both stickiness and overall satisfaction, and it's one of the highest-ROI investments you can make as software becomes more abundant, technical, and esoteric. 
+
+## Final Thoughts 
+
+None of this is hard to grasp, but following through takes effort. Meeting an enterprise's standards, proving ROI, and teaching its teams all come down to doing right by the customer, because each one shows that you plan to stay after the contract is signed. These lessons reflect what I see in the industry today, so treat them as a baseline and adapt them to your own experience. Happy building!

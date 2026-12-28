@@ -16,8 +16,9 @@ const nextConfig: NextConfig = {
   // Ensure all assets are properly included in the build
   assetPrefix: process.env.NODE_ENV === "production" ? undefined : undefined,
   trailingSlash: true,
+  agentRules: false,
   experimental: {
-    agentUpgrade: "security",
+    agentUpgrade: false,
   },
 };
 
@@ -26,6 +27,7 @@ const withMDX = createMDX({
     remarkPlugins: [
       "remark-frontmatter",
       ["remark-mdx-frontmatter", { name: "metadata" }],
+      "remark-gfm",
     ],
   },
 });

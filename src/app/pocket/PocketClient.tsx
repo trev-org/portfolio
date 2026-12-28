@@ -75,17 +75,18 @@ function ArticleSection({
         >
           {articles.map((article) => (
             <Link
+              className={styles.articleLink}
               href={article.href}
               target={article.external ? "_blank" : undefined}
               rel={article.external ? "noopener noreferrer" : undefined}
               key={article.key}
             >
-              <article
-                className={`${styles.articleItem} ${styles.writtenArticleItem}`}
-              >
+              <article className={styles.articleItem}>
                 <ArticleHoverFrame />
                 <div
-                  className={`${styles.articleContentContain} ${styles.writtenArticleContent}`}
+                  className={`${styles.articleContentContain} ${
+                    !article.image ? styles.writtenArticleContent : ""
+                  }`}
                 >
                   {article.image && (
                     <Image
