@@ -776,12 +776,6 @@
   .statsCards {
     grid-template-columns: 1fr;
   }
-  .tasteStat {
-    justify-content: center;
-    flex: none;
-    min-height: auto;
-    padding: 2px 0;
-  }
   .genreRows {
     gap: 20px;
   }
