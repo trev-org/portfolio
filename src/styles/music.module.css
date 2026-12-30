@@ -511,7 +511,8 @@
 .tasteStat {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end;
+  flex: 1;
   gap: 5px;
   width: 100%;
   min-height: 66px;
@@ -776,6 +777,8 @@
     grid-template-columns: 1fr;
   }
   .tasteStat {
+    justify-content: center;
+    flex: none;
     min-height: auto;
     padding: 2px 0;
   }
