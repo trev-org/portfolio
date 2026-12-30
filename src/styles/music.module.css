@@ -349,11 +349,18 @@
   width: 100%;
   margin-bottom: 20px;
 }
+.statsCardsWithTaste {
+  row-gap: 20px;
+  margin-bottom: 28px;
+}
 .statsCardGroup {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+}
+.statsCardGroupFull {
+  grid-column: 1 / -1;
 }
 .statsCardLabel {
   margin: 0;
@@ -500,6 +507,104 @@
   text-overflow: ellipsis;
 }
 
+/* Mainstream vs. niche meter */
+.tasteMeter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 66px;
+  padding: 5px 0;
+  box-sizing: border-box;
+}
+
+.statsCardsWithTaste .statsCardGroup:not(.statsCardGroupFull) .tasteMeter {
+  padding-right: 8px;
+}
+
+.tasteHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.tasteHeadline {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tasteScore {
+  color: #fff5ea;
+  font-family: "MarketSans-Bold";
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.tasteUnit {
+  color: #fff5ea;
+  font-family: "MarketSans-Regular";
+  font-size: 13px;
+  line-height: 1;
+  user-select: none;
+}
+
+.tasteSample {
+  color: #807b75;
+  font-family: "MarketSans-Regular";
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.tasteBarTrack {
+  position: relative;
+  width: 100%;
+  height: 9px;
+  border-radius: var(--radius-xs);
+  background-color: rgba(255, 245, 234, 0.1);
+  overflow: hidden;
+}
+
+.tasteMidpoint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background-color: rgba(255, 245, 234, 0.28);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tasteBarFill {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  border-radius: var(--radius-xs);
+  background-color: #b931ff;
+  transition: width 0.5s ease;
+}
+
+.tasteScale {
+  display: flex;
+  justify-content: space-between;
+  color: #807b75;
+  font-family: "MarketSans-Regular";
+  font-size: 11px;
+  line-height: 1;
+  user-select: none;
+}
+
 /* Listening stats loading skeleton */
 @keyframes skeletonShimmer {
   100% {
@@ -555,6 +660,30 @@
   border-radius: 999px;
 }
 
+.tasteScoreSkeleton {
+  width: 118px;
+  height: 18px;
+  border-radius: 999px;
+}
+
+.tasteSampleSkeleton {
+  width: 82px;
+  height: 12px;
+  border-radius: 999px;
+}
+
+.tasteBarSkeleton {
+  width: 100%;
+  height: 9px;
+  border-radius: var(--radius-xs);
+}
+
+.tasteScaleSkeleton {
+  width: 52px;
+  height: 10px;
+  border-radius: 999px;
+}
+
 .genreNameSkeleton {
   width: min(100px, 100%);
   height: 14px;
@@ -594,6 +723,9 @@
 @media (prefers-reduced-motion: reduce) {
   .skeletonBlock::after {
     animation: none;
+  }
+  .tasteBarFill {
+    transition: none;
   }
 }
 
@@ -710,6 +842,12 @@
   }
   .statsCards {
     grid-template-columns: 1fr;
+  }
+  .tasteMeter {
+    min-height: auto;
+  }
+  .statsCardsWithTaste .statsCardGroup:not(.statsCardGroupFull) .tasteMeter {
+    padding-right: 0;
   }
   .genreRows {
     gap: 20px;

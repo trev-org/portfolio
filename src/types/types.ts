@@ -7,6 +7,7 @@ export interface History {
   played_at: string;
   trackId?: string;
   artistId?: string;
+  popularity?: number;
 }
 
 export interface WrittenArticleMetadata {
@@ -55,6 +56,7 @@ export interface SpotifyTrack {
   external_urls: {
     spotify: string;
   };
+  popularity?: number;
 }
 
 export interface SpotifyRecentlyPlayedItem {
@@ -70,6 +72,7 @@ export interface SpotifyTopArtist {
   image: string;
   genres: string[];
   followers: number;
+  popularity?: number;
   url: string;
 }
 
@@ -79,6 +82,7 @@ export interface SpotifyTopTrack {
   artistId: string;
   artist: string;
   image: string;
+  popularity?: number;
   url: string;
 }
 
@@ -86,6 +90,7 @@ export interface SpotifyArtistDetails {
   id: string;
   genres: string[];
   image: string;
+  popularity?: number;
 }
 
 export type StatsRange = "day" | "week" | "month" | "year";
@@ -104,11 +109,24 @@ export interface StatsTopItem {
   url?: string;
 }
 
+export interface ObscurePick extends StatsTopItem {
+  kind: "artist" | "song";
+  popularity: number;
+}
+
+export interface PopularityStats {
+  score: number;
+  source: "artists" | "songs";
+  sampleSize: number;
+  obscurePick: ObscurePick | null;
+}
+
 export interface ListeningStats {
   range: StatsRange;
   rangeLabel: string;
   note: string;
   topArtist: StatsTopItem | null;
   topSong: StatsTopItem | null;
+  popularity: PopularityStats | null;
   genres: GenreScore[];
 }
