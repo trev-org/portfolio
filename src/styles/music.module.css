@@ -49,6 +49,7 @@
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
+  white-space: nowrap;
 }
 .viewToggleButtonActive {
   background: rgba(255, 245, 234, 0.15);
@@ -299,6 +300,7 @@
 }
 .statsTabs {
   display: inline-flex;
+  flex-shrink: 0;
   border: 1px solid rgba(255, 245, 234, 0.2);
   border-radius: var(--radius-md);
   padding: 2px;

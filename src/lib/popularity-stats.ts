@@ -104,8 +104,8 @@ function summarizeCandidates<T>(
 
 /**
  * Computes mainstream vs. niche stats for Spotify's ranked top-items windows
- * (Month / All Time), rank-weighted like the genre chart. Prefers top artists
- * and falls back to top tracks if artist popularity is unavailable.
+ * (Month / 6 Months / All Time), rank-weighted like the genre chart. Prefers
+ * top artists and falls back to top tracks if artist popularity is unavailable.
  */
 export function computeTopPopularityStats(
   artists: SpotifyTopArtist[],
@@ -153,7 +153,7 @@ export function computeTopPopularityStats(
 }
 
 /**
- * Computes mainstream vs. niche stats for play-based windows (Day / Week),
+ * Computes mainstream vs. niche stats for the play-based window (Recent),
  * weighted by play count. Prefers artist popularity from artist details and
  * falls back to track popularity from recently-played items.
  */
