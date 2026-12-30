@@ -8,12 +8,19 @@ import {
   getMyTopTracks,
   SpotifyClientError,
 } from "../lib/spotify-client";
+import {
+  computePlayPopularityStats,
+  computeTopPopularityStats,
+  formatFollowerCount,
+  formatPopularitySample,
+} from "../lib/popularity-stats";
 import SectionHeader from "./layout/SectionHeader";
 import styles from "../styles/music.module.css";
 import type {
   GenreScore,
   History,
   ListeningStats as ListeningStatsData,
+  ObscurePick,
   StatsRange,
   StatsTopItem,
 } from "../types/types";
@@ -29,7 +36,7 @@ const MAX_GENRE_BARS = 6;
 const GENRES_PER_ARTIST = 3;
 const SKELETON_GENRE_WIDTHS = [88, 76, 64, 52, 43, 34];
 const SKELETON_AXIS_POSITIONS = [0, 25, 50, 75, 100];
-const STATS_CACHE_PREFIX = "listening-stats:v5";
+const STATS_CACHE_PREFIX = "listening-stats:v7";
 const STATS_CACHE_TTL: Record<StatsRange, number> = {
   day: 60 * 1000,
   week: 60 * 1000,
@@ -123,15 +130,6 @@ function titleCase(genre: string): string {
   return genre.replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-function formatFollowerCount(count: number): string {
-  const compactCount = new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(count);
-
-  return `${compactCount} followers`;
-}
-
 function sortGenres(scores: Map<string, number>): GenreScore[] {
   return [...scores.entries()]
     .map(([genre, score]) => ({ genre, score }))
@@ -161,7 +159,15 @@ async function computePlayStats(
   const note = "Counted from your 50 most recent plays";
 
   if (plays.length === 0) {
-    return { range, rangeLabel, note, topArtist: null, topSong: null, genres: [] };
+    return {
+      range,
+      rangeLabel,
+      note,
+      topArtist: null,
+      topSong: null,
+      popularity: null,
+      genres: [],
+    };
   }
 
   const artistDetails = await getArtistDetailsByIds(
@@ -224,6 +230,7 @@ async function computePlayStats(
     note,
     topArtist,
     topSong,
+    popularity: computePlayPopularityStats(plays, artistDetails),
     genres: sortGenres(genreScores),
   };
 }
@@ -249,7 +256,10 @@ async function computeTopStats(range: "month" | "year"): Promise<ListeningStatsD
   const topArtist: StatsTopItem | null = artists[0]
     ? {
         name: artists[0].name,
-        detail: formatFollowerCount(artists[0].followers),
+        detail:
+          artists[0].followers > 0
+            ? formatFollowerCount(artists[0].followers)
+            : undefined,
         image: artists[0].image,
         url: artists[0].url,
       }
@@ -279,6 +289,7 @@ async function computeTopStats(range: "month" | "year"): Promise<ListeningStatsD
     note,
     topArtist,
     topSong,
+    popularity: computeTopPopularityStats(artists, tracks),
     genres: sortGenres(genreScores),
   };
 }
@@ -297,6 +308,22 @@ function playsLabel(item: StatsTopItem, noun: string): string {
   return item.plays !== undefined
     ? `${item.plays} ${item.plays === 1 ? "play" : "plays"}`
     : noun;
+}
+
+function obscurePickMeta(pick: ObscurePick): string | null {
+  if (pick.kind === "song") {
+    if (pick.artist && pick.plays !== undefined) {
+      return `${pick.artist} · ${playsLabel(pick, "Most obscure")}`;
+    }
+    if (pick.artist) {
+      return pick.artist;
+    }
+    return pick.plays !== undefined ? playsLabel(pick, "Most obscure") : null;
+  }
+  if (pick.plays !== undefined) {
+    return playsLabel(pick, "Most obscure");
+  }
+  return pick.detail ?? null;
 }
 
 function getAxisScale(
@@ -347,7 +374,10 @@ function ListeningStatsSkeleton() {
       role="status"
       aria-label="Loading listening stats"
     >
-      <div className={styles.statsCards} aria-hidden="true">
+      <div
+        className={`${styles.statsCards} ${styles.statsCardsWithTaste}`}
+        aria-hidden="true"
+      >
         {[
           { type: "artist", label: "Top Artist" },
           { type: "song", label: "Top Song" },
@@ -375,6 +405,37 @@ function ListeningStatsSkeleton() {
             </div>
           </div>
         ))}
+        <div className={styles.statsCardGroup}>
+          <h3 className={styles.statsCardLabel}>Mainstream vs. Niche</h3>
+          <div className={styles.tasteStat}>
+            <div
+              className={`${styles.skeletonBlock} ${styles.tasteScoreSkeleton}`}
+            />
+            <div
+              className={`${styles.skeletonBlock} ${styles.tasteSampleSkeleton}`}
+            />
+          </div>
+        </div>
+        <div className={styles.statsCardGroup}>
+          <h3 className={styles.statsCardLabel}>Most Obscure Artist</h3>
+          <div className={`${styles.statsCard} ${styles.statsCardSkeleton}`}>
+            <div className={styles.statsCardContent}>
+              <div className={styles.statsCardBody}>
+                <div
+                  className={`${styles.skeletonBlock} ${styles.statsImageSkeleton}`}
+                />
+                <div className={styles.statsCardInfo}>
+                  <div
+                    className={`${styles.skeletonBlock} ${styles.statsNameSkeleton}`}
+                  />
+                  <div
+                    className={`${styles.skeletonBlock} ${styles.statsDetailSkeleton}`}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className={styles.genreChart} aria-hidden="true">
@@ -622,7 +683,11 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
 
       {!isLoading && !error && stats && (stats.topArtist || stats.topSong) && (
         <>
-          <div className={styles.statsCards}>
+          <div
+            className={`${styles.statsCards} ${
+              stats.popularity ? styles.statsCardsWithTaste : ""
+            }`}
+          >
             {stats.topArtist && (
               <div className={styles.statsCardGroup}>
                 <h3 className={styles.statsCardLabel}>Top Artist</h3>
@@ -701,6 +766,83 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
                 </a>
               </div>
             )}
+            {stats.popularity && (
+              <div
+                className={`${styles.statsCardGroup} ${
+                  !stats.popularity.obscurePick
+                    ? styles.statsCardGroupFull
+                    : ""
+                }`}
+              >
+                <h3 className={styles.statsCardLabel}>Mainstream vs. Niche</h3>
+                <div className={styles.tasteStat}>
+                  <div className={styles.tasteHeadline}>
+                    <span className={styles.tasteScore}>
+                      {stats.popularity.score}%
+                    </span>
+                    <span className={styles.tasteUnit}>mainstream</span>
+                  </div>
+                  <span className={styles.tasteSample}>
+                    {formatPopularitySample(
+                      stats.popularity.source,
+                      stats.popularity.sampleSize
+                    )}
+                  </span>
+                </div>
+              </div>
+            )}
+            {stats.popularity?.obscurePick && (() => {
+              const obscurePick = stats.popularity.obscurePick;
+              const obscureMeta = obscurePickMeta(obscurePick);
+              const obscureCardBody = (
+                <div className={styles.statsCardContent}>
+                  <div className={styles.statsCardBody}>
+                    {obscurePick.image && (
+                      <Image
+                        src={obscurePick.image}
+                        className={styles.statsCardImage}
+                        alt={obscurePick.name}
+                        width={56}
+                        height={56}
+                      />
+                    )}
+                    <div className={styles.statsCardInfo}>
+                      <span className={styles.statsCardName}>
+                        {obscurePick.name}
+                      </span>
+                      {obscureMeta && (
+                        <span className={styles.statsCardMeta}>
+                          {obscureMeta}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+
+              return (
+                <div className={styles.statsCardGroup}>
+                  <h3 className={styles.statsCardLabel}>
+                    {obscurePick.kind === "artist"
+                      ? "Most Obscure Artist"
+                      : "Most Obscure Song"}
+                  </h3>
+                  {obscurePick.url ? (
+                    <a
+                      className={styles.statsCard}
+                      href={obscurePick.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <StatsCardAccents />
+                      {obscureCardBody}
+                    </a>
+                  ) : (
+                    <div className={styles.statsCard}>{obscureCardBody}</div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           {stats.genres.length > 0 && (

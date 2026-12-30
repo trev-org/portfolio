@@ -171,6 +171,13 @@ async function getSpotifyError(response: Response, action: string) {
   return new SpotifyApiError(action, response, errorText);
 }
 
+function normalizePopularity(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return undefined;
+  }
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
 export async function getMyRecentlyPlayed(limit = 20): Promise<History[]> {
   const normalizedLimit = Math.min(
     Math.max(Math.floor(limit), 1),
@@ -212,6 +219,7 @@ export async function getMyRecentlyPlayed(limit = 20): Promise<History[]> {
           played_at: item.played_at,
           trackId: item.track.id,
           artistId: item.track.artists[0]?.id,
+          popularity: normalizePopularity(item.track.popularity),
         })
       );
     }
@@ -253,7 +261,8 @@ export async function getMyTopArtists(
           name: string;
           images: Array<{ url: string }>;
           genres: string[];
-          followers: { total: number };
+          followers?: { total?: number };
+          popularity?: number;
           external_urls: { spotify: string };
         }>;
       };
@@ -263,7 +272,8 @@ export async function getMyTopArtists(
         name: item.name,
         image: item.images[0]?.url ?? "",
         genres: item.genres ?? [],
-        followers: item.followers.total,
+        followers: item.followers?.total ?? 0,
+        popularity: normalizePopularity(item.popularity),
         url: item.external_urls.spotify,
       }));
     }
@@ -303,6 +313,7 @@ export async function getMyTopTracks(
           name: string;
           artists: Array<{ id: string; name: string }>;
           album: { images: Array<{ url: string }> };
+          popularity?: number;
           external_urls: { spotify: string };
         }>;
       };
@@ -313,6 +324,7 @@ export async function getMyTopTracks(
         artistId: item.artists[0]?.id ?? "",
         artist: item.artists[0]?.name ?? "",
         image: item.album.images[0]?.url ?? "",
+        popularity: normalizePopularity(item.popularity),
         url: item.external_urls.spotify,
       }));
     }
@@ -320,8 +332,8 @@ export async function getMyTopTracks(
 }
 
 /**
- * Fetches artist details (genres + images) for up to any number of artist ids.
- * Spotify allows 50 ids per request; this chunks larger lists.
+ * Fetches artist details (genres, images, popularity) for up to any number of
+ * artist ids. Spotify allows 50 ids per request; this chunks larger lists.
  */
 export async function getArtistDetailsByIds(
   ids: string[]
@@ -362,6 +374,7 @@ export async function getArtistDetailsByIds(
             id: string;
             genres: string[];
             images: Array<{ url: string }>;
+            popularity?: number;
           }>;
         };
 
@@ -371,6 +384,7 @@ export async function getArtistDetailsByIds(
             id: artist.id,
             genres: artist.genres ?? [],
             image: artist.images[0]?.url ?? "",
+            popularity: normalizePopularity(artist.popularity),
           });
         }
       }
