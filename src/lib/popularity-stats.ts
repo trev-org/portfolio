@@ -14,6 +14,12 @@ type WeightedCandidate<T> = {
 };
 
 /**
+ * Spotify popularity cutoff (0–100): items at or above this score count as
+ * mainstream; items below count as niche.
+ */
+export const MAINSTREAM_POPULARITY_THRESHOLD = 60;
+
+/**
  * Spotify's popularity scores run 0–100, but 0 is also returned for missing
  * dev-mode fields and superseded/delisted track URIs. Treat only 1–100 as
  * usable so sparse responses hide or degrade cleanly.
@@ -55,10 +61,12 @@ function summarizeCandidates<T>(
     return null;
   }
 
-  let weightedSum = 0;
+  let mainstreamWeight = 0;
   let totalWeight = 0;
   for (const candidate of candidates) {
-    weightedSum += candidate.popularity * candidate.weight;
+    if (candidate.popularity >= MAINSTREAM_POPULARITY_THRESHOLD) {
+      mainstreamWeight += candidate.weight;
+    }
     totalWeight += candidate.weight;
   }
 
@@ -68,7 +76,7 @@ function summarizeCandidates<T>(
 
   const score = Math.min(
     100,
-    Math.max(0, Math.round(weightedSum / totalWeight))
+    Math.max(0, Math.round((mainstreamWeight / totalWeight) * 100))
   );
 
   let obscurePick: ObscurePick | null = null;

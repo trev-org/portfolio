@@ -36,7 +36,7 @@ const MAX_GENRE_BARS = 6;
 const GENRES_PER_ARTIST = 3;
 const SKELETON_GENRE_WIDTHS = [88, 76, 64, 52, 43, 34];
 const SKELETON_AXIS_POSITIONS = [0, 25, 50, 75, 100];
-const STATS_CACHE_PREFIX = "listening-stats:v6";
+const STATS_CACHE_PREFIX = "listening-stats:v7";
 const STATS_CACHE_TTL: Record<StatsRange, number> = {
   day: 60 * 1000,
   week: 60 * 1000,
@@ -310,18 +310,20 @@ function playsLabel(item: StatsTopItem, noun: string): string {
     : noun;
 }
 
-function obscurePickMeta(pick: ObscurePick): string {
-  const popularityLabel = `${pick.popularity}/100 popularity`;
+function obscurePickMeta(pick: ObscurePick): string | null {
   if (pick.kind === "song") {
-    return pick.artist ? `${pick.artist} · ${popularityLabel}` : popularityLabel;
+    if (pick.artist && pick.plays !== undefined) {
+      return `${pick.artist} · ${playsLabel(pick, "Most obscure")}`;
+    }
+    if (pick.artist) {
+      return pick.artist;
+    }
+    return pick.plays !== undefined ? playsLabel(pick, "Most obscure") : null;
   }
   if (pick.plays !== undefined) {
-    return `${popularityLabel} · ${playsLabel(pick, "Most obscure")}`;
+    return playsLabel(pick, "Most obscure");
   }
-  if (pick.detail) {
-    return `${popularityLabel} · ${pick.detail}`;
-  }
-  return popularityLabel;
+  return pick.detail ?? null;
 }
 
 function getAxisScale(
@@ -417,14 +419,6 @@ function ListeningStatsSkeleton() {
             <div
               className={`${styles.skeletonBlock} ${styles.tasteBarSkeleton}`}
             />
-            <div className={styles.tasteScale}>
-              <div
-                className={`${styles.skeletonBlock} ${styles.tasteScaleSkeleton}`}
-              />
-              <div
-                className={`${styles.skeletonBlock} ${styles.tasteScaleSkeleton}`}
-              />
-            </div>
           </div>
         </div>
         <div className={styles.statsCardGroup}>
@@ -804,89 +798,72 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
                   <div
                     className={styles.tasteBarTrack}
                     role="meter"
-                    aria-label="Mainstream score"
+                    aria-label="Mainstream share"
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={stats.popularity.score}
                     aria-valuetext={`${stats.popularity.score}% mainstream`}
                   >
-                    <span className={styles.tasteMidpoint} aria-hidden="true" />
                     <div
                       className={styles.tasteBarFill}
                       style={{ width: `${stats.popularity.score}%` }}
                     />
                   </div>
-                  <div className={styles.tasteScale} aria-hidden="true">
-                    <span>Niche</span>
-                    <span>Mainstream</span>
-                  </div>
                 </div>
               </div>
             )}
-            {stats.popularity?.obscurePick && (
-              <div className={styles.statsCardGroup}>
-                <h3 className={styles.statsCardLabel}>
-                  {stats.popularity.obscurePick.kind === "artist"
-                    ? "Most Obscure Artist"
-                    : "Most Obscure Song"}
-                </h3>
-                {stats.popularity.obscurePick.url ? (
-                  <a
-                    className={styles.statsCard}
-                    href={stats.popularity.obscurePick.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <StatsCardAccents />
-                    <div className={styles.statsCardContent}>
-                      <div className={styles.statsCardBody}>
-                        {stats.popularity.obscurePick.image && (
-                          <Image
-                            src={stats.popularity.obscurePick.image}
-                            className={styles.statsCardImage}
-                            alt={stats.popularity.obscurePick.name}
-                            width={56}
-                            height={56}
-                          />
-                        )}
-                        <div className={styles.statsCardInfo}>
-                          <span className={styles.statsCardName}>
-                            {stats.popularity.obscurePick.name}
-                          </span>
-                          <span className={styles.statsCardMeta}>
-                            {obscurePickMeta(stats.popularity.obscurePick)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                ) : (
-                  <div className={styles.statsCard}>
-                    <div className={styles.statsCardContent}>
-                      <div className={styles.statsCardBody}>
-                        {stats.popularity.obscurePick.image && (
-                          <Image
-                            src={stats.popularity.obscurePick.image}
-                            className={styles.statsCardImage}
-                            alt={stats.popularity.obscurePick.name}
-                            width={56}
-                            height={56}
-                          />
-                        )}
-                        <div className={styles.statsCardInfo}>
-                          <span className={styles.statsCardName}>
-                            {stats.popularity.obscurePick.name}
-                          </span>
-                          <span className={styles.statsCardMeta}>
-                            {obscurePickMeta(stats.popularity.obscurePick)}
-                          </span>
-                        </div>
-                      </div>
+            {stats.popularity?.obscurePick && (() => {
+              const obscurePick = stats.popularity.obscurePick;
+              const obscureMeta = obscurePickMeta(obscurePick);
+              const obscureCardBody = (
+                <div className={styles.statsCardContent}>
+                  <div className={styles.statsCardBody}>
+                    {obscurePick.image && (
+                      <Image
+                        src={obscurePick.image}
+                        className={styles.statsCardImage}
+                        alt={obscurePick.name}
+                        width={56}
+                        height={56}
+                      />
+                    )}
+                    <div className={styles.statsCardInfo}>
+                      <span className={styles.statsCardName}>
+                        {obscurePick.name}
+                      </span>
+                      {obscureMeta && (
+                        <span className={styles.statsCardMeta}>
+                          {obscureMeta}
+                        </span>
+                      )}
                     </div>
                   </div>
-                )}
-              </div>
-            )}
+                </div>
+              );
+
+              return (
+                <div className={styles.statsCardGroup}>
+                  <h3 className={styles.statsCardLabel}>
+                    {obscurePick.kind === "artist"
+                      ? "Most Obscure Artist"
+                      : "Most Obscure Song"}
+                  </h3>
+                  {obscurePick.url ? (
+                    <a
+                      className={styles.statsCard}
+                      href={obscurePick.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <StatsCardAccents />
+                      {obscureCardBody}
+                    </a>
+                  ) : (
+                    <div className={styles.statsCard}>{obscureCardBody}</div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           {stats.genres.length > 0 && (
