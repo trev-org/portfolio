@@ -407,17 +407,12 @@ function ListeningStatsSkeleton() {
         ))}
         <div className={styles.statsCardGroup}>
           <h3 className={styles.statsCardLabel}>Mainstream vs. Niche</h3>
-          <div className={styles.tasteMeter}>
-            <div className={styles.tasteHeader}>
-              <div
-                className={`${styles.skeletonBlock} ${styles.tasteScoreSkeleton}`}
-              />
-              <div
-                className={`${styles.skeletonBlock} ${styles.tasteSampleSkeleton}`}
-              />
-            </div>
+          <div className={styles.tasteStat}>
             <div
-              className={`${styles.skeletonBlock} ${styles.tasteBarSkeleton}`}
+              className={`${styles.skeletonBlock} ${styles.tasteScoreSkeleton}`}
+            />
+            <div
+              className={`${styles.skeletonBlock} ${styles.tasteSampleSkeleton}`}
             />
           </div>
         </div>
@@ -780,35 +775,19 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
                 }`}
               >
                 <h3 className={styles.statsCardLabel}>Mainstream vs. Niche</h3>
-                <div className={styles.tasteMeter}>
-                  <div className={styles.tasteHeader}>
-                    <div className={styles.tasteHeadline}>
-                      <span className={styles.tasteScore}>
-                        {stats.popularity.score}%
-                      </span>
-                      <span className={styles.tasteUnit}>mainstream</span>
-                    </div>
-                    <span className={styles.tasteSample}>
-                      {formatPopularitySample(
-                        stats.popularity.source,
-                        stats.popularity.sampleSize
-                      )}
+                <div className={styles.tasteStat}>
+                  <div className={styles.tasteHeadline}>
+                    <span className={styles.tasteScore}>
+                      {stats.popularity.score}%
                     </span>
+                    <span className={styles.tasteUnit}>mainstream</span>
                   </div>
-                  <div
-                    className={styles.tasteBarTrack}
-                    role="meter"
-                    aria-label="Mainstream share"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={stats.popularity.score}
-                    aria-valuetext={`${stats.popularity.score}% mainstream`}
-                  >
-                    <div
-                      className={styles.tasteBarFill}
-                      style={{ width: `${stats.popularity.score}%` }}
-                    />
-                  </div>
+                  <span className={styles.tasteSample}>
+                    {formatPopularitySample(
+                      stats.popularity.source,
+                      stats.popularity.sampleSize
+                    )}
+                  </span>
                 </div>
               </div>
             )}
