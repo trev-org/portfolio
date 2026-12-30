@@ -93,7 +93,7 @@ export interface SpotifyArtistDetails {
   popularity?: number;
 }
 
-export type StatsRange = "day" | "week" | "month" | "year";
+export type StatsRange = "recent" | "month" | "six_months" | "all_time";
 
 export interface GenreScore {
   genre: string;
@@ -123,8 +123,6 @@ export interface PopularityStats {
 
 export interface ListeningStats {
   range: StatsRange;
-  rangeLabel: string;
-  note: string;
   topArtist: StatsTopItem | null;
   topSong: StatsTopItem | null;
   popularity: PopularityStats | null;

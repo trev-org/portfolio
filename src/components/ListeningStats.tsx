@@ -21,27 +21,36 @@ import type {
   History,
   ListeningStats as ListeningStatsData,
   ObscurePick,
+  SpotifyTopTimeRange,
   StatsRange,
   StatsTopItem,
 } from "../types/types";
 
 const RANGE_OPTIONS: Array<{ id: StatsRange; label: string }> = [
-  { id: "day", label: "Day" },
-  { id: "week", label: "Week" },
+  { id: "recent", label: "Recent" },
   { id: "month", label: "Month" },
-  { id: "year", label: "All Time" },
+  { id: "six_months", label: "6 Months" },
+  { id: "all_time", label: "All Time" },
 ];
+
+type TopStatsRange = Exclude<StatsRange, "recent">;
+
+const TOP_TIME_RANGES: Record<TopStatsRange, SpotifyTopTimeRange> = {
+  month: "short_term",
+  six_months: "medium_term",
+  all_time: "long_term",
+};
 
 const MAX_GENRE_BARS = 6;
 const GENRES_PER_ARTIST = 3;
 const SKELETON_GENRE_WIDTHS = [88, 76, 64, 52, 43, 34];
 const SKELETON_AXIS_POSITIONS = [0, 25, 50, 75, 100];
-const STATS_CACHE_PREFIX = "listening-stats:v7";
+const STATS_CACHE_PREFIX = "listening-stats:v8";
 const STATS_CACHE_TTL: Record<StatsRange, number> = {
-  day: 60 * 1000,
-  week: 60 * 1000,
+  recent: 60 * 1000,
   month: 15 * 60 * 1000,
-  year: 15 * 60 * 1000,
+  six_months: 15 * 60 * 1000,
+  all_time: 15 * 60 * 1000,
 };
 
 type StatsCacheEntry = {
@@ -58,29 +67,8 @@ type ListeningStatsProps = {
   recentPlaysError: string | null;
 };
 
-function startOfDay(date: Date): Date {
-  const start = new Date(date);
-  start.setHours(0, 0, 0, 0);
-  return start;
-}
-
-/** Sunday 00:00 local — start of the current week. */
-function startOfWeekSunday(date: Date): Date {
-  const start = startOfDay(date);
-  start.setDate(start.getDate() - start.getDay());
-  return start;
-}
-
 function getStatsCacheKey(range: StatsRange): string {
-  const now = new Date();
-  const period =
-    range === "day"
-      ? startOfDay(now).getTime()
-      : range === "week"
-        ? startOfWeekSunday(now).getTime()
-        : "rolling";
-
-  return `${STATS_CACHE_PREFIX}:${range}:${period}`;
+  return `${STATS_CACHE_PREFIX}:${range}`;
 }
 
 function readStoredStats(range: StatsRange): StatsCacheEntry | null {
@@ -122,10 +110,6 @@ function writeStoredStats(entry: StatsCacheEntry): void {
   }
 }
 
-function formatDay(date: Date): string {
-  return date.toLocaleDateString([], { month: "short", day: "numeric" });
-}
-
 function titleCase(genre: string): string {
   return genre.replace(/\b\w/g, (char) => char.toUpperCase());
 }
@@ -138,31 +122,14 @@ function sortGenres(scores: Map<string, number>): GenreScore[] {
 }
 
 /**
- * Day/week stats are computed from actual plays in the window.
- * Spotify's recently-played endpoint caps at the 50 most recent plays,
- * so very heavy windows can undercount.
+ * Recent stats are computed from Spotify's 50 most recently played tracks.
  */
 async function computePlayStats(
-  range: "day" | "week",
   recentPlays: History[]
 ): Promise<ListeningStatsData> {
-  const now = new Date();
-  const start = range === "day" ? startOfDay(now) : startOfWeekSunday(now);
-  const plays = recentPlays.filter(
-    (play) => new Date(play.played_at) >= start
-  );
-
-  const rangeLabel =
-    range === "day"
-      ? `Today · ${formatDay(now)}`
-      : `${formatDay(start)} – ${formatDay(now)}`;
-  const note = "Counted from your 50 most recent plays";
-
-  if (plays.length === 0) {
+  if (recentPlays.length === 0) {
     return {
-      range,
-      rangeLabel,
-      note,
+      range: "recent",
       topArtist: null,
       topSong: null,
       popularity: null,
@@ -171,12 +138,12 @@ async function computePlayStats(
   }
 
   const artistDetails = await getArtistDetailsByIds(
-    plays.map((play) => play.artistId ?? "").filter(Boolean)
+    recentPlays.map((play) => play.artistId ?? "").filter(Boolean)
   );
 
   const artistCounts = new Map<string, { artist: History; plays: number }>();
   const songCounts = new Map<string, { song: History; plays: number }>();
-  for (const play of plays) {
+  for (const play of recentPlays) {
     const artistKey = play.artistId ?? play.artist;
     const artistEntry = artistCounts.get(artistKey);
     if (artistEntry) artistEntry.plays += 1;
@@ -225,33 +192,27 @@ async function computePlayStats(
   }
 
   return {
-    range,
-    rangeLabel,
-    note,
+    range: "recent",
     topArtist,
     topSong,
-    popularity: computePlayPopularityStats(plays, artistDetails),
+    popularity: computePlayPopularityStats(recentPlays, artistDetails),
     genres: sortGenres(genreScores),
   };
 }
 
 /**
- * Month/all-time stats come from Spotify's ranked top-items windows, which have
- * no play counts — top items are ranks and genre bars are rank-weighted.
- * Month maps to Spotify's ~4-week window, all time to its long-term window.
+ * Month, 6 Months, and All Time stats come from Spotify's ranked top-items
+ * windows, which have no play counts — top items are ranks and genre bars are
+ * rank-weighted.
  */
-async function computeTopStats(range: "month" | "year"): Promise<ListeningStatsData> {
-  const timeRange = range === "month" ? "short_term" : "long_term";
+async function computeTopStats(
+  range: TopStatsRange
+): Promise<ListeningStatsData> {
+  const timeRange = TOP_TIME_RANGES[range];
   const [artists, tracks] = await Promise.all([
     getMyTopArtists(timeRange, 50),
     getMyTopTracks(timeRange, 50),
   ]);
-
-  const rangeLabel = range === "month" ? "Last ~4 weeks" : "All time";
-  const note =
-    range === "month"
-      ? "Spotify's top items over the last ~4 weeks"
-      : "Spotify's long-term top items";
 
   const topArtist: StatsTopItem | null = artists[0]
     ? {
@@ -285,8 +246,6 @@ async function computeTopStats(range: "month" | "year"): Promise<ListeningStatsD
 
   return {
     range,
-    rangeLabel,
-    note,
     topArtist,
     topSong,
     popularity: computeTopPopularityStats(artists, tracks),
@@ -298,8 +257,8 @@ async function computeStats(
   range: StatsRange,
   recentPlays: History[]
 ): Promise<ListeningStatsData> {
-  if (range === "day" || range === "week") {
-    return computePlayStats(range, recentPlays);
+  if (range === "recent") {
+    return computePlayStats(recentPlays);
   }
   return computeTopStats(range);
 }
@@ -487,7 +446,7 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
   isRecentPlaysLoading,
   recentPlaysError,
 }) => {
-  const [range, setRange] = useState<StatsRange>("day");
+  const [range, setRange] = useState<StatsRange>("recent");
   const [stats, setStats] = useState<ListeningStatsData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -548,8 +507,7 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
         return;
       }
 
-      const needsRecentPlays =
-        selectedRange === "day" || selectedRange === "week";
+      const needsRecentPlays = selectedRange === "recent";
       if (needsRecentPlays && isRecentPlaysLoading) {
         setIsLoading(true);
         setError(null);
@@ -610,7 +568,7 @@ const ListeningStats: React.FC<ListeningStatsProps> = ({
     };
   }, [range, loadStats, shouldLoad]);
 
-  const isPlayBased = range === "day" || range === "week";
+  const isPlayBased = (stats?.range ?? range) === "recent";
   const totalGenreScore =
     stats?.genres.reduce((sum, genre) => sum + genre.score, 0) ?? 0;
   const maxGenreValue = stats?.genres[0]
