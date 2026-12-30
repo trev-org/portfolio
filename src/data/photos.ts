@@ -101,4 +101,28 @@ export const photos: Photo[] = [
     takenAt: "07-04-2022",
     camera: "iPhone SE (Gen 2)",
   },
+  {
+    src: "/photos/granite-shoreline.jpg",
+    alt: "A person standing on large granite boulders looking out over a deep blue alpine lake, with pine-covered rocks on the left and distant snow-dusted mountains under a clear sky",
+    title: "Granite Shoreline",
+    location: "Tahoe City, CA",
+    takenAt: "07-03-2026",
+    camera: "Kodak PIXPRO FZ55",
+  },
+  {
+    src: "/photos/lake-raven.jpg",
+    alt: "A black raven perched on a sunlit boulder along a rocky lake shore, with a pine tree and wooden railing to the left and a small tree-covered island across the blue water",
+    title: "Lake Raven",
+    location: "Jackson, WY",
+    takenAt: "10-06-2026",
+    camera: "Kodak PIXPRO FZ55",
+  },
+  {
+    src: "/photos/mountain-aspens.jpg",
+    alt: "Pine-covered mountain slopes rising above a valley dotted with bright yellow autumn aspens, viewed from a grassy hillside under a clear sky",
+    title: "Mountain Aspens",
+    location: "Jackson, WY",
+    takenAt: "10-07-2026",
+    camera: "Kodak PIXPRO FZ55",
+  },
 ];
