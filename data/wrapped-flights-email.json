@@ -188,6 +188,50 @@
       "from": "SFO",
       "to": "LAS",
       "source": "email"
+    },
+    {
+      "date": "2026-12-06",
+      "airline": "American Airlines",
+      "flightNumber": "AA3131",
+      "bookingCode": "MRELIE",
+      "confirmationCode": null,
+      "bookedVia": "Duffel/Muse",
+      "from": "LAS",
+      "to": "PHL",
+      "source": "email"
+    },
+    {
+      "date": "2026-12-08",
+      "airline": "American Airlines",
+      "flightNumber": "AA1826",
+      "bookingCode": "MRELIE",
+      "confirmationCode": null,
+      "bookedVia": "Duffel/Muse",
+      "from": "PHL",
+      "to": "SFO",
+      "source": "email"
+    },
+    {
+      "date": "2026-12-21",
+      "airline": "American Airlines",
+      "flightNumber": "AA4991",
+      "bookingCode": "MWZWCF",
+      "confirmationCode": null,
+      "bookedVia": "Duffel/Muse",
+      "from": "SFO",
+      "to": "PHX",
+      "source": "email"
+    },
+    {
+      "date": "2026-12-21",
+      "airline": "American Airlines",
+      "flightNumber": "AA1539",
+      "bookingCode": "MWZWCF",
+      "confirmationCode": null,
+      "bookedVia": "Duffel/Muse",
+      "from": "PHX",
+      "to": "CMH",
+      "source": "email"
     }
   ]
 }
