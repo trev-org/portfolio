@@ -37,6 +37,29 @@ const HOME = {
   lng: -122.4194,
   exclusionRadiusKm: 100,
 };
+// Canonical metro targets for suburb/township geocoder results, keyed by
+// "city|regionCountry" (lowercase). Keeps recurring visits folded into the
+// target city's dates and public city-center pin across monthly re-imports.
+const CITY_ALIASES = new Map([
+  [
+    "orange township|ohio, us",
+    {
+      city: "Columbus",
+      regionCountry: "Ohio, US",
+      lat: 39.9612,
+      lng: -82.9988,
+    },
+  ],
+  [
+    "uwchlan township|pennsylvania, us",
+    {
+      city: "Philadelphia",
+      regionCountry: "Pennsylvania, US",
+      lat: 39.9527,
+      lng: -75.1635,
+    },
+  ],
+]);
 
 // Timeline does not distinguish a private car from a taxi or rideshare, so all
 // passenger-vehicle records count as driving. Explicit bus, subway, and train
@@ -140,6 +163,14 @@ function segmentEndDate(segment) {
 
   const date = rawDate.slice(0, 10);
   return isCalendarDate(date) ? date : null;
+}
+
+function clampDateToYearEnd(date, year) {
+  if (!date) {
+    return date;
+  }
+  const yearEnd = `${year}-12-31`;
+  return date > yearEnd ? yearEnd : date;
 }
 
 function durationHours(segment) {
@@ -255,7 +286,7 @@ function qualifyingVisits(segments, year) {
     }
 
     const date = segmentDate(segment);
-    const endDate = segmentEndDate(segment) ?? date;
+    const endDate = clampDateToYearEnd(segmentEndDate(segment) ?? date, year);
     const hours = durationHours(segment);
     const point = parseGeo(
       visit.topCandidate?.placeLocation ??
@@ -387,6 +418,15 @@ function regionCountryFromAddress(address) {
     : address.country;
 }
 
+function cityKey(city) {
+  return `${city.city.toLowerCase()}|${city.regionCountry.toLowerCase()}`;
+}
+
+function applyCityAlias(location) {
+  const alias = CITY_ALIASES.get(cityKey(location));
+  return alias ? { ...location, ...alias } : location;
+}
+
 async function reverseGeocode(point) {
   const waitMs = Math.max(0, nextGeocoderRequestAt - Date.now());
   if (waitMs > 0) {
@@ -424,7 +464,7 @@ async function reverseGeocode(point) {
     regionCountry &&
     Number.isFinite(lat) &&
     Number.isFinite(lng)
-    ? { city, regionCountry, lat, lng }
+    ? applyCityAlias({ city, regionCountry, lat, lng })
     : null;
 }
 
@@ -445,7 +485,7 @@ function mergeDerivedCities(cities) {
   const merged = new Map();
 
   for (const city of cities) {
-    const key = `${city.city.toLowerCase()}|${city.regionCountry.toLowerCase()}`;
+    const key = cityKey(city);
     const current = merged.get(key);
     if (!current) {
       merged.set(key, { ...city });
@@ -467,6 +507,9 @@ async function buildCities(segments, year, existingCities) {
   const curatedCities = existingCities.filter(
     (city) => city.source !== "timeline"
   );
+  const curatedIndexByKey = new Map(
+    curatedCities.map((city, index) => [cityKey(city), index])
+  );
   const matches = new Map();
   const unmatched = [];
 
@@ -480,6 +523,20 @@ async function buildCities(segments, year, existingCities) {
     const cityClusters = matches.get(existingIndex) ?? [];
     cityClusters.push(cluster);
     matches.set(existingIndex, cityClusters);
+  }
+
+  const geocoded = await reverseGeocodeClusters(unmatched);
+  const derivedClusters = [];
+
+  for (const cluster of geocoded) {
+    const curatedIndex = curatedIndexByKey.get(cityKey(cluster));
+    if (curatedIndex !== undefined) {
+      const cityClusters = matches.get(curatedIndex) ?? [];
+      cityClusters.push(cluster);
+      matches.set(curatedIndex, cityClusters);
+    } else {
+      derivedClusters.push(cluster);
+    }
   }
 
   const retained = curatedCities.map((existing, index) => {
@@ -497,8 +554,7 @@ async function buildCities(segments, year, existingCities) {
       source: "curated",
     };
   });
-  const geocoded = await reverseGeocodeClusters(unmatched);
-  const derived = mergeDerivedCities(geocoded).map((city) => ({
+  const derived = mergeDerivedCities(derivedClusters).map((city) => ({
     city: city.city,
     regionCountry: city.regionCountry,
     lat: Math.round(city.lat * 10_000) / 10_000,
@@ -631,7 +687,7 @@ function buildMovementSummary(segments, year) {
       }
       flightSegments.push({
         date,
-        endDate: endDate ?? date,
+        endDate: clampDateToYearEnd(endDate ?? date, year),
         start,
         end,
         miles: Math.round(distanceKm(start, end) / 1.609344),

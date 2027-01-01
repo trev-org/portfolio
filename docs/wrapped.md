@@ -137,7 +137,10 @@ must contain at least two hours of visits. The San Francisco home region
 (100 km radius) and non-city geocoder results are excluded. Existing named
 cities within 25 km of a qualifying cluster keep their curated names; other
 cluster centroids are sent to the free OpenStreetMap Nominatim reverse
-geocoder at no more than one request every 1.1 seconds. The committed map
+geocoder at no more than one request every 1.1 seconds. Suburb and township
+aliases in `CITY_ALIASES` (`scripts/wrapped/import-driving.mjs`) map onto their
+canonical metro city and fold their hours and date ranges into any matching
+curated or derived city entry. The committed map
 coordinates are the geocoder's public city centers, not raw visit centroids.
 Flight endpoints without a nearby qualifying city use the same rate-limited
 geocoder as a fallback.
