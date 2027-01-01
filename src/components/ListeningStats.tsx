@@ -21,6 +21,7 @@ import type {
   History,
   ListeningStats as ListeningStatsData,
   ObscurePick,
+  SpotifyArtistDetails,
   SpotifyTopTimeRange,
   StatsRange,
   StatsTopItem,
@@ -45,7 +46,7 @@ const MAX_GENRE_BARS = 6;
 const GENRES_PER_ARTIST = 3;
 const SKELETON_GENRE_WIDTHS = [88, 76, 64, 52, 43, 34];
 const SKELETON_AXIS_POSITIONS = [0, 25, 50, 75, 100];
-const STATS_CACHE_PREFIX = "listening-stats:v8";
+const STATS_CACHE_PREFIX = "listening-stats:v9";
 const STATS_CACHE_TTL: Record<StatsRange, number> = {
   recent: 60 * 1000,
   month: 15 * 60 * 1000,
@@ -137,9 +138,11 @@ async function computePlayStats(
     };
   }
 
+  // Artist details only enrich Recent stats (images, genres, followers,
+  // popularity), so a failed lookup degrades to track data instead of erroring.
   const artistDetails = await getArtistDetailsByIds(
     recentPlays.map((play) => play.artistId ?? "").filter(Boolean)
-  );
+  ).catch(() => new Map<string, SpotifyArtistDetails>());
 
   const artistCounts = new Map<string, { artist: History; plays: number }>();
   const songCounts = new Map<string, { song: History; plays: number }>();
@@ -279,10 +282,10 @@ function obscurePickMeta(pick: ObscurePick): string | null {
     }
     return pick.plays !== undefined ? playsLabel(pick, "Most obscure") : null;
   }
-  if (pick.plays !== undefined) {
-    return playsLabel(pick, "Most obscure");
+  if (pick.detail) {
+    return pick.detail;
   }
-  return pick.detail ?? null;
+  return pick.plays !== undefined ? playsLabel(pick, "Most obscure") : null;
 }
 
 function getAxisScale(

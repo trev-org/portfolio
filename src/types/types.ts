@@ -90,6 +90,7 @@ export interface SpotifyArtistDetails {
   id: string;
   genres: string[];
   image: string;
+  followers: number;
   popularity?: number;
 }
 
