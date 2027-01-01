@@ -142,6 +142,14 @@ function segmentEndDate(segment) {
   return isCalendarDate(date) ? date : null;
 }
 
+function clampDateToYearEnd(date, year) {
+  if (!date) {
+    return date;
+  }
+  const yearEnd = `${year}-12-31`;
+  return date > yearEnd ? yearEnd : date;
+}
+
 function durationHours(segment) {
   const start = new Date(
     typeof segment.startTime === "object"
@@ -255,7 +263,7 @@ function qualifyingVisits(segments, year) {
     }
 
     const date = segmentDate(segment);
-    const endDate = segmentEndDate(segment) ?? date;
+    const endDate = clampDateToYearEnd(segmentEndDate(segment) ?? date, year);
     const hours = durationHours(segment);
     const point = parseGeo(
       visit.topCandidate?.placeLocation ??
@@ -631,7 +639,7 @@ function buildMovementSummary(segments, year) {
       }
       flightSegments.push({
         date,
-        endDate: endDate ?? date,
+        endDate: clampDateToYearEnd(endDate ?? date, year),
         start,
         end,
         miles: Math.round(distanceKm(start, end) / 1.609344),
