@@ -191,6 +191,10 @@ export function computePlayPopularityStats(
     return summarizeCandidates(artistCandidates, "artists", ({ item, popularity }) => ({
       kind: "artist",
       name: item.play.artist,
+      detail:
+        item.details.followers > 0
+          ? formatFollowerCount(item.details.followers)
+          : undefined,
       image: item.details.image || undefined,
       plays: item.plays,
       url: item.play.artistId

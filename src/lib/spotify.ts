@@ -332,7 +332,7 @@ export async function getMyTopTracks(
 }
 
 /**
- * Fetches artist details (genres, images, popularity) for up to any number of
+ * Fetches artist details (genres, images, followers, popularity) for any number of
  * artist ids. Spotify allows 50 ids per request; this chunks larger lists.
  */
 export async function getArtistDetailsByIds(
@@ -374,6 +374,7 @@ export async function getArtistDetailsByIds(
             id: string;
             genres: string[];
             images: Array<{ url: string }>;
+            followers?: { total?: number };
             popularity?: number;
           }>;
         };
@@ -384,6 +385,7 @@ export async function getArtistDetailsByIds(
             id: artist.id,
             genres: artist.genres ?? [],
             image: artist.images[0]?.url ?? "",
+            followers: artist.followers?.total ?? 0,
             popularity: normalizePopularity(artist.popularity),
           });
         }
